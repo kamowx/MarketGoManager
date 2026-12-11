@@ -129,6 +129,7 @@ function NewProducts() {
                     Отменить
                   </button>
                 </div>
+                <br />
 
                 {processing === product.id && (
                   <p className="manager-product-processing">Сохранение...</p>
