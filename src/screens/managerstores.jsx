@@ -3,15 +3,17 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 const BUSINESS_URL = "https://6aedd445a677fe0fc14f8ae2.mockapi.io/buisness";
-
 const USERS_URL = "https://6aedd445a677fe0fc14f8ae2.mockapi.io/users";
 
 function ManagerStores() {
   const navigate = useNavigate();
 
   const [stores, setStores] = useState([]);
+  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [showReviews, setShowReviews] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const getStores = async () => {
     try {
@@ -21,11 +23,15 @@ function ManagerStores() {
       ]);
 
       const businesses = businessResponse.data;
-      const users = usersResponse.data;
+      const usersData = usersResponse.data;
+
+      setUsers(usersData);
 
       const allStores = businesses.map((business) => {
-        const seller = users.find(
-          (user) => String(user.uid) === String(business.userId),
+        const seller = usersData.find(
+          (user) =>
+            String(user.uid) === String(business.userId) ||
+            String(user.id) === String(business.userId),
         );
 
         return {
@@ -49,6 +55,135 @@ function ManagerStores() {
   useEffect(() => {
     getStores();
   }, []);
+
+  //  текста отзыва
+  const getReviewText = (review) => {
+    if (typeof review === "string") return review;
+
+    return review?.reviews || review?.text || review?.comment || "";
+  };
+
+  //  имени автора отзыва
+  const getReviewAuthor = (review) => {
+    if (typeof review === "string") {
+      return "Покупатель";
+    }
+
+    const author = users.find(
+      (user) =>
+        String(user.id) === String(review?.userId) ||
+        String(user.uid) === String(review?.userId),
+    );
+
+    return (
+      review?.firstname ||
+      review?.name ||
+      review?.userName ||
+      (author
+        ? `${author.firstname || ""} ${author.lastname || ""}`.trim()
+        : "") ||
+      "Покупатель"
+    );
+  };
+
+  //  отзывы
+  const allPromoReviews = stores.flatMap((store) => {
+    const reviews = Array.isArray(store.review) ? store.review : [];
+
+    return reviews
+      .map((review, index) => ({
+        store,
+        review,
+        index,
+      }))
+      .filter(({ review }) =>
+        getReviewText(review).toLowerCase().includes("продаю"),
+      );
+  });
+
+  // Удалить  отзыв
+  const deleteReview = async (store, reviewIndex) => {
+    if (!window.confirm("Удалить этот отзыв?")) return;
+
+    try {
+      const updatedReviews = (
+        Array.isArray(store.review) ? store.review : []
+      ).filter((_, index) => index !== reviewIndex);
+
+      const updatedStore = {
+        ...store,
+        review: updatedReviews,
+      };
+
+      await axios.put(`${BUSINESS_URL}/${store.id}`, updatedStore);
+
+      setStores((prev) =>
+        prev.map((item) =>
+          String(item.id) === String(store.id) ? updatedStore : item,
+        ),
+      );
+
+      alert("Отзыв удалён");
+    } catch (error) {
+      console.error(error);
+      alert("Не удалось удалить отзыв");
+    }
+  };
+
+  // Удалить все Продаю
+  const deleteAllPromoReviews = async () => {
+    if (allPromoReviews.length === 0) return;
+
+    if (
+      !window.confirm(
+        `Удалить все найденные отзывы (${allPromoReviews.length}) из всех магазинов?`,
+      )
+    ) {
+      return;
+    }
+
+    setDeleting(true);
+
+    try {
+      const updatedStores = stores.map((store) => {
+        const reviews = Array.isArray(store.review) ? store.review : [];
+
+        return {
+          ...store,
+          review: reviews.filter(
+            (review) => !getReviewText(review).toLowerCase().includes("продаю"),
+          ),
+        };
+      });
+
+      const storesToUpdate = updatedStores.filter((updatedStore) => {
+        const originalStore = stores.find(
+          (item) => String(item.id) === String(updatedStore.id),
+        );
+
+        return (
+          (Array.isArray(originalStore?.review)
+            ? originalStore.review.length
+            : 0) !== updatedStore.review.length
+        );
+      });
+
+      await Promise.all(
+        storesToUpdate.map((store) =>
+          axios.put(`${BUSINESS_URL}/${store.id}`, store),
+        ),
+      );
+
+      setStores(updatedStores);
+      alert("Все найденные отзывы удалены");
+    } catch (error) {
+      console.error(error);
+      alert("Не удалось удалить все отзывы");
+      getStores();
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const filteredStores = stores.filter((store) => {
     const searchValue = search.trim().toLowerCase();
@@ -109,6 +244,15 @@ function ManagerStores() {
           Найдено: <strong>{filteredStores.length}</strong>
         </span>
       </div>
+
+      {/*   ОТЗЫВОВ */}
+      <button
+        className="manager-all-reviews-button"
+        onClick={() => setShowReviews(true)}
+      >
+        <i className="fa-solid fa-comments"></i>
+        Общие отзывы ({allPromoReviews.length})
+      </button>
 
       {loading ? (
         <div className="manager-empty">
@@ -175,6 +319,91 @@ function ManagerStores() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* МОДАЛЬНОЕ ОКНО ОБЩИХ ОТЗЫВОВ */}
+      {showReviews && (
+        <div
+          className="manager-all-reviews-overlay"
+          onClick={() => setShowReviews(false)}
+        >
+          <div
+            className="manager-all-reviews-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="manager-all-reviews-header">
+              <div>
+                <h2>Общие отзывы</h2>
+                <p>Отзывы со словом «Продаю» из всех магазинов</p>
+                <strong>Найдено отзывов: {allPromoReviews.length}</strong>
+              </div>
+
+              <button
+                className="manager-all-reviews-close"
+                onClick={() => setShowReviews(false)}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div className="manager-all-reviews-actions">
+              <button
+                className="manager-all-reviews-delete-all"
+                onClick={deleteAllPromoReviews}
+                disabled={deleting || allPromoReviews.length === 0}
+              >
+                <i className="fa-solid fa-trash"></i>
+                {deleting ? "Удаление..." : "Удалить все найденные"}
+              </button>
+            </div>
+
+            {allPromoReviews.length === 0 ? (
+              <div className="manager-empty">
+                <i className="fa-regular fa-comment-dots"></i>
+                <h3>Таких отзывов нет</h3>
+                <p>Отзывы со словом «Продаю» не найдены.</p>
+              </div>
+            ) : (
+              <div className="manager-all-reviews-list">
+                {allPromoReviews.map(({ store, review, index }) => (
+                  <div
+                    className="manager-all-review-card"
+                    key={`${store.id}-${index}`}
+                  >
+                    <div className="manager-all-review-top">
+                      <div>
+                        <h3>
+                          <i className="fa-solid fa-store"></i>
+                          {store.name || "Без названия"}
+                        </h3>
+
+                        <p>ID магазина: {store.id}</p>
+                      </div>
+
+                      <button
+                        className="manager-all-review-delete"
+                        onClick={() => deleteReview(store, index)}
+                        disabled={deleting}
+                      >
+                        <i className="fa-solid fa-trash"></i>
+                        Удалить
+                      </button>
+                    </div>
+
+                    <div className="manager-all-review-author">
+                      <i className="fa-solid fa-user"></i>
+                      <strong>{getReviewAuthor(review)}</strong>
+                    </div>
+
+                    <p className="manager-all-review-text">
+                      {getReviewText(review)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

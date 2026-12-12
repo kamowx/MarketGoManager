@@ -2095,7 +2095,20 @@
   margin-bottom: 9px;
   overflow-wrap: anywhere;
 }
+.manager-store-coment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111;
+  color: #fff;
+  padding: 13px;
+  margin-top: 16px;
+  font-size: 13px;
+}
 
+.manager-store-card:hover .manager-store-coment {
+  background: #3cc217;
+}
 .manager-store-open {
   display: flex;
   align-items: center;
@@ -2199,5 +2212,385 @@
 @media (max-width: 600px) {
   .manager-image-group {
     padding: 12px;
+  }
+}
+.product-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3cm;
+  box-sizing: border-box;
+}
+
+.product-reviews-modal {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  background: #fff;
+  color: #111;
+  padding: 30px;
+  border-radius: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.product-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #111;
+  color: #fff;
+  border: none;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.product-reviews-modal h2 {
+  font-size: 28px;
+  margin-bottom: 25px;
+}
+
+.product-reviews-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: #f5f5f5;
+  margin-bottom: 25px;
+}
+
+.product-reviews-summary strong {
+  font-size: 35px;
+}
+
+.product-reviews-summary i {
+  color: #e5a000;
+  font-size: 24px;
+}
+
+.product-reviews-empty {
+  text-align: center;
+  padding: 70px 20px;
+}
+
+.product-reviews-empty i {
+  font-size: 55px;
+  color: #999;
+  margin-bottom: 20px;
+}
+
+.product-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.product-review-item {
+  padding: 20px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.product-review-item p {
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+
+.product-modal-cancel {
+  width: 100%;
+  padding: 15px;
+  margin-top: 25px;
+  background: #111;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+@media (max-width: 600px) {
+  .product-modal-overlay {
+    padding: 15px;
+  }
+
+  .product-reviews-modal {
+    padding: 20px;
+  }
+}
+.product-reviews-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.product-reviews-filter button {
+  padding: 12px 18px;
+  background: #fff;
+  border: 1px solid #ddd;
+  color: #111;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.product-reviews-filter button.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.product-review-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.product-review-delete {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: #fff;
+  color: #e00000;
+  border: 1px solid #e00000;
+  cursor: pointer;
+}
+
+.product-review-delete:hover {
+  background: #e00000;
+  color: #fff;
+}
+
+@media (max-width: 600px) {
+  .product-reviews-filter {
+    flex-direction: column;
+  }
+
+  .product-reviews-filter button {
+    width: 100%;
+  }
+}
+
+.manager-all-reviews-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+  margin: 20px 0;
+  background: #111;
+  color: #fff;
+  border: 1px solid #111;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.manager-all-reviews-button:hover {
+  background: #d90000;
+  border-color: #d90000;
+}
+
+.manager-all-reviews-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.manager-all-reviews-modal {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  color: #111;
+  padding: 30px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  position: relative;
+}
+
+.manager-all-reviews-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #ddd;
+}
+
+.manager-all-reviews-header h2 {
+  margin: 0 0 10px;
+  font-size: 28px;
+}
+
+.manager-all-reviews-header p {
+  margin: 0 0 10px;
+  color: #666;
+}
+
+.manager-all-reviews-header strong {
+  font-size: 15px;
+}
+
+.manager-all-reviews-close {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  border: none;
+  background: #111;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.manager-all-reviews-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 20px 0;
+}
+
+.manager-all-reviews-delete-all {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 18px;
+  background: #d90000;
+  color: #fff;
+  border: 1px solid #d90000;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.manager-all-reviews-delete-all:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.manager-all-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.manager-all-review-card {
+  padding: 22px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.manager-all-review-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.manager-all-review-top h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.manager-all-review-top h3 i {
+  color: #d90000;
+}
+
+.manager-all-review-top p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.manager-all-review-delete {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #d90000;
+  border: 1px solid #d90000;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.manager-all-review-delete:hover {
+  background: #d90000;
+  color: #fff;
+}
+
+.manager-all-review-delete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.manager-all-review-author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+  color: #333;
+}
+
+.manager-all-review-author i {
+  color: #d90000;
+}
+
+.manager-all-review-text {
+  margin: 15px 0 0;
+  padding: 18px;
+  background: #f5f5f5;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .manager-all-reviews-overlay {
+    padding: 8px;
+  }
+
+  .manager-all-reviews-modal {
+    padding: 16px;
+  }
+
+  .manager-all-reviews-header h2 {
+    font-size: 22px;
+  }
+
+  .manager-all-review-card {
+    padding: 15px;
+  }
+
+  .manager-all-review-top {
+    flex-direction: column;
+  }
+
+  .manager-all-review-delete {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .manager-all-reviews-actions {
+    justify-content: stretch;
+  }
+
+  .manager-all-reviews-delete-all {
+    width: 100%;
+    justify-content: center;
   }
 }
